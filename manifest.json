@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Web Apps Launcher",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "Quick adaptive grid launcher for Google and Microsoft web applications.",
     "icons": {
         "16": "icons/icon16.png",
