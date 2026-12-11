@@ -2,6 +2,8 @@
 
 A lightweight **Chrome Manifest V3** popup extension for launching Google, Microsoft, AI, and custom web apps from an adaptive, customizable grid — paired with an interactive **React + Vite** workbench for live previewing, editing extension source files, and exporting a ready-to-load ZIP package.
 
+![Version](https://img.shields.io/badge/version-1.0.1-blue.svg)
+
 ## Screenshots
 
 | Light Theme | Dark Theme |
