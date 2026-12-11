@@ -4,8 +4,6 @@ A lightweight **Chrome Manifest V3** popup extension for launching Google, Micro
 
 ![Version](https://img.shields.io/badge/version-1.0.1-blue.svg)
 
-## Screenshots
-
 | Light Theme | Dark Theme |
 | :---: | :---: |
 | ![Web Apps Launcher Light Theme](docs/screenshot-light.jpg) | ![Web Apps Launcher Dark Theme](docs/screenshot-dark.jpg) |
