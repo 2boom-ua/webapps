@@ -1,4 +1,4 @@
-# Web Apps Launcher (Chrome Manifest V3 + Workbench)
+# Web Apps Launcher
 
 A lightweight **Chrome Manifest V3** popup extension for launching Google, Microsoft, AI, and custom web apps from an adaptive, customizable grid.
 
