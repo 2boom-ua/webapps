@@ -1,0 +1,14 @@
+{
+    "manifest_version": 3,
+    "name": "Google Apps Launcher",
+    "version": "1.0.0",
+    "description": "Quick 4x4 grid launcher for Google web applications.",
+    "permissions": [
+        "storage",
+        "favicon"
+    ],
+    "action": {
+        "default_title": "Google Apps",
+        "default_popup": "popup.html"
+    }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Google Apps Launcher — Архів розширення",
+  "description": "Збережений пакет файлів Chrome-розширення Google Apps Launcher (Manifest V3) з інтерактивним попереднім переглядом та експортом ZIP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

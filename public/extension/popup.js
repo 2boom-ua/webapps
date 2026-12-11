@@ -1,0 +1,634 @@
+// Chrome Manifest V3 extension script
+
+
+const DEFAULT_SHORTCUTS = [
+    { id: "search", name: "Search", url: "https://www.google.com" },
+    { id: "gmail", name: "Gmail", url: "https://mail.google.com" },
+    { id: "drive", name: "Drive", url: "https://drive.google.com" },
+    { id: "calendar", name: "Calendar", url: "https://calendar.google.com" },
+    { id: "docs", name: "Docs", url: "https://docs.google.com" },
+    { id: "sheets", name: "Sheets", url: "https://docs.google.com/spreadsheets" },
+    { id: "slides", name: "Slides", url: "https://docs.google.com/presentation" },
+    { id: "meet", name: "Meet", url: "https://meet.google.com" },
+    { id: "keep", name: "Keep", url: "https://keep.google.com" },
+    { id: "translate", name: "Translate", url: "https://translate.google.com" },
+    { id: "maps", name: "Maps", url: "https://maps.google.com" },
+    { id: "photos", name: "Photos", url: "https://photos.google.com" },
+    { id: "youtube", name: "YouTube", url: "https://www.youtube.com" },
+    { id: "contacts", name: "Contacts", url: "https://contacts.google.com" },
+    { id: "gemini", name: "Gemini", url: "https://gemini.google.com" },
+    { id: "aistudio", name: "AI Studio", url: "https://aistudio.google.com" },
+    { id: "bing", name: "Bing", url: "https://www.bing.com" },
+    { id: "outlook", name: "Outlook", url: "https://outlook.live.com" },
+    { id: "onedrive", name: "OneDrive", url: "https://onedrive.live.com" },
+    { id: "word", name: "Word", url: "https://word.cloud.microsoft" },
+    { id: "excel", name: "Excel", url: "https://excel.cloud.microsoft" },
+    { id: "powerpoint", name: "PowerPoint", url: "https://powerpoint.cloud.microsoft" },
+    { id: "teams", name: "Teams", url: "https://teams.microsoft.com" },
+    { id: "onenote", name: "OneNote", url: "https://www.onenote.com" },
+    { id: "copilot", name: "Copilot", url: "https://copilot.microsoft.com" }
+];
+
+const appsGridEl = document.getElementById("appsGrid");
+const emptyStateEl = document.getElementById("emptyState");
+const toggleEditBtn = document.getElementById("toggleEditBtn");
+const toggleAddBtn = document.getElementById("toggleAddBtn");
+const addFormEl = document.getElementById("addForm");
+const formTitleEl = document.getElementById("formTitle");
+const cancelAddBtn = document.getElementById("cancelAddBtn");
+const shortcutNameInput = document.getElementById("shortcutName");
+const shortcutUrlInput = document.getElementById("shortcutUrl");
+const formErrorEl = document.getElementById("formError");
+// [ADDED]
+const exportBtn = document.getElementById("exportBtn");
+const importBtn = document.getElementById("importBtn");
+const importFileInput = document.getElementById("importFileInput");
+const transferStatusEl = document.getElementById("transferStatus");
+
+let shortcutsState = [];
+let isEditMode = false;
+let editingShortcutId = null;
+let dragSession = null;
+let suppressNextClickId = null;
+let transferStatusTimer = null;
+
+function normalizeUrl(rawUrl) {
+    const trimmed = rawUrl.trim();
+    if (!trimmed) {
+        return null;
+    }
+    const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : "https://" + trimmed;
+    try {
+        const parsed = new URL(withScheme);
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+            return null;
+        }
+        return parsed.href;
+    } catch (err) {
+        return null;
+    }
+}
+
+function getGoogleS2FaviconUrl(targetUrl) {
+    try {
+        const parsed = new URL(targetUrl);
+        return "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(parsed.hostname) + "&sz=64";
+    } catch (err) {
+        return "";
+    }
+}
+
+// [ADDED]
+let defaultGlobeDataUrlPromise = null;
+
+function getBrowserFaviconUrl(targetUrl) {
+    const url = new URL(chrome.runtime.getURL("/_favicon/"));
+    url.searchParams.set("pageUrl", targetUrl);
+    url.searchParams.set("size", "64");
+    return url.toString();
+}
+
+function imageToDataUrl(imgEl) {
+    const canvas = document.createElement("canvas");
+    canvas.width = imgEl.naturalWidth || 16;
+    canvas.height = imgEl.naturalHeight || 16;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+        return "";
+    }
+    ctx.drawImage(imgEl, 0, 0);
+    return canvas.toDataURL("image/png");
+}
+
+function getDefaultGlobeDataUrl() {
+    if (!defaultGlobeDataUrlPromise) {
+        defaultGlobeDataUrlPromise = new Promise((resolve) => {
+            const probe = new Image();
+            probe.onload = () => {
+                try {
+                    resolve(imageToDataUrl(probe));
+                } catch (err) {
+                    resolve("");
+                }
+            };
+            probe.onerror = () => resolve("");
+            probe.src = getBrowserFaviconUrl("https://nonexistent.invalid");
+        });
+    }
+    return defaultGlobeDataUrlPromise;
+}
+
+// [CHANGED]
+function resolveIconSrc(shortcut) {
+    return getBrowserFaviconUrl(shortcut.url);
+}
+
+// [CHANGED]
+async function loadState() {
+    const stored = await chrome.storage.local.get(["shortcuts", "icons"]);
+    if (Object.prototype.hasOwnProperty.call(stored, "icons")) {
+        await chrome.storage.local.remove("icons");
+    }
+    if (!Array.isArray(stored.shortcuts)) {
+        shortcutsState = DEFAULT_SHORTCUTS.slice();
+        await chrome.storage.local.set({
+            shortcuts: shortcutsState
+        });
+        return;
+    }
+
+    shortcutsState = stored.shortcuts;
+}
+
+// [CHANGED]
+async function saveState() {
+    await chrome.storage.local.set({
+        shortcuts: shortcutsState
+    });
+}
+
+async function saveState() {
+    await chrome.storage.local.set({
+        shortcuts: shortcutsState
+    });
+}
+
+function getAdaptiveGridSpec(count) {
+    if (count <= 16) {
+        return { cols: 4, widthPx: 288, compact: false };
+    }
+    if (count <= 20) {
+        return { cols: 5, widthPx: 356, compact: false };
+    }
+    if (count <= 25) {
+        return { cols: 5, widthPx: 356, compact: false };
+    }
+    if (count <= 30) {
+        return { cols: 6, widthPx: 424, compact: false };
+    }
+    if (count <= 36) {
+        return { cols: 6, widthPx: 424, compact: false };
+    }
+    if (count <= 42) {
+        return { cols: 7, widthPx: 492, compact: false };
+    }
+    if (count <= 48) {
+        return { cols: 8, widthPx: 560, compact: false };
+    }
+    if (count <= 54) {
+        return { cols: 9, widthPx: 628, compact: false };
+    }
+    if (count <= 60) {
+        return { cols: 10, widthPx: 696, compact: false };
+    }
+    const cols = Math.min(12, Math.ceil(count / 7));
+    return { cols: cols, widthPx: 800, compact: true };
+}
+
+function updateAdaptiveLayout() {
+    const spec = getAdaptiveGridSpec(shortcutsState.length);
+    document.documentElement.style.setProperty("--grid-cols", String(spec.cols));
+    document.documentElement.style.setProperty("--popup-width", spec.widthPx + "px");
+    appsGridEl.classList.toggle("compact", spec.compact);
+}
+
+function createDragGhost(sourceBtn, rect, clientX, clientY) {
+    const ghost = sourceBtn.cloneNode(true);
+    ghost.className = "tile-drag-ghost" + (appsGridEl.classList.contains("compact") ? " compact" : "");
+    ghost.style.width = rect.width + "px";
+    ghost.style.height = rect.height + "px";
+    ghost.style.left = rect.left + "px";
+    ghost.style.top = rect.top + "px";
+    document.body.appendChild(ghost);
+    return {
+        el: ghost,
+        offsetX: clientX - rect.left,
+        offsetY: clientY - rect.top
+    };
+}
+
+function getTileAtPoint(clientX, clientY, excludeEl) {
+    const tiles = appsGridEl.children;
+    for (let i = 0; i < tiles.length; i++) {
+        const candidate = tiles[i];
+        if (candidate === excludeEl) {
+            continue;
+        }
+        const rect = candidate.getBoundingClientRect();
+        if (
+            clientX >= rect.left &&
+            clientX <= rect.right &&
+            clientY >= rect.top &&
+            clientY <= rect.bottom
+        ) {
+            return { el: candidate, index: i };
+        }
+    }
+    return null;
+}
+
+function endDragSession(commit) {
+    if (!dragSession) {
+        return;
+    }
+    const session = dragSession;
+    dragSession = null;
+
+    if (session.active) {
+        suppressNextClickId = session.id;
+        setTimeout(() => {
+            if (suppressNextClickId === session.id) {
+                suppressNextClickId = null;
+            }
+        }, 60);
+        session.tileEl.classList.remove("drag-placeholder");
+        document.body.classList.remove("is-dragging");
+        if (session.ghost && session.ghost.el) {
+            session.ghost.el.remove();
+        }
+        if (commit && session.moved) {
+            saveState();
+        }
+    }
+}
+
+document.addEventListener("pointermove", (event) => {
+    if (!dragSession || !isEditMode) {
+        return;
+    }
+    const dx = event.clientX - dragSession.startX;
+    const dy = event.clientY - dragSession.startY;
+
+    if (!dragSession.active) {
+        if (Math.hypot(dx, dy) < 5) {
+            return;
+        }
+        dragSession.active = true;
+        const rect = dragSession.openBtn.getBoundingClientRect();
+        dragSession.ghost = createDragGhost(dragSession.openBtn, rect, event.clientX, event.clientY);
+        dragSession.tileEl.classList.add("drag-placeholder");
+        document.body.classList.add("is-dragging");
+    }
+
+    if (dragSession.ghost) {
+        dragSession.ghost.el.style.left = (event.clientX - dragSession.ghost.offsetX) + "px";
+        dragSession.ghost.el.style.top = (event.clientY - dragSession.ghost.offsetY) + "px";
+    }
+
+    const hit = getTileAtPoint(event.clientX, event.clientY, dragSession.tileEl);
+    if (!hit) {
+        return;
+    }
+    const fromIndex = shortcutsState.findIndex((s) => s.id === dragSession.id);
+    const toIndex = hit.index;
+    if (fromIndex !== -1 && toIndex !== -1 && fromIndex !== toIndex) {
+        const movedItems = shortcutsState.splice(fromIndex, 1);
+        shortcutsState.splice(toIndex, 0, movedItems[0]);
+        if (fromIndex < toIndex) {
+            appsGridEl.insertBefore(dragSession.tileEl, hit.el.nextSibling);
+        } else {
+            appsGridEl.insertBefore(dragSession.tileEl, hit.el);
+        }
+        dragSession.moved = true;
+    }
+});
+
+document.addEventListener("pointerup", () => {
+    endDragSession(true);
+});
+
+document.addEventListener("pointercancel", () => {
+    endDragSession(false);
+});
+
+function renderGrid() {
+    endDragSession(false);
+    updateAdaptiveLayout();
+    appsGridEl.innerHTML = "";
+    appsGridEl.classList.toggle("edit-mode", isEditMode);
+
+    if (shortcutsState.length === 0) {
+        emptyStateEl.classList.remove("hidden");
+        return;
+    }
+    emptyStateEl.classList.add("hidden");
+
+    const fragment = document.createDocumentFragment();
+    for (const item of shortcutsState) {
+        const tile = document.createElement("div");
+        tile.className = "tile";
+        if (isEditMode && editingShortcutId === item.id) {
+            tile.classList.add("editing");
+        }
+
+        const openBtn = document.createElement("button");
+        openBtn.type = "button";
+        openBtn.className = "tile-open";
+        openBtn.addEventListener("pointerdown", (event) => {
+            if (!isEditMode) {
+                return;
+            }
+            if (event.pointerType === "mouse" && event.button !== 0) {
+                return;
+            }
+            dragSession = {
+                id: item.id,
+                tileEl: tile,
+                openBtn: openBtn,
+                startX: event.clientX,
+                startY: event.clientY,
+                active: false,
+                moved: false,
+                ghost: null
+            };
+        });
+        openBtn.addEventListener("click", () => {
+            if (suppressNextClickId === item.id) {
+                suppressNextClickId = null;
+                return;
+            }
+            if (isEditMode) {
+                openEditForm(item);
+                return;
+            }
+            const safeUrl = normalizeUrl(item.url);
+            if (safeUrl) {
+                chrome.tabs.create({ url: safeUrl });
+            }
+        });
+
+    const img = document.createElement("img");
+        img.className = "tile-icon";
+        img.alt = item.name;
+        img.draggable = false;
+        // [CHANGED]
+        let fallbackApplied = false;
+        const applyS2Fallback = () => {
+            if (fallbackApplied) {
+                return;
+            }
+            fallbackApplied = true;
+            const s2Url = getGoogleS2FaviconUrl(item.url);
+            if (s2Url) {
+                img.src = s2Url;
+            }
+        };
+
+        img.addEventListener("error", applyS2Fallback);
+        img.addEventListener("load", async () => {
+            if (fallbackApplied) {
+                return;
+            }
+            try {
+                const defaultGlobe = await getDefaultGlobeDataUrl();
+                if (defaultGlobe && imageToDataUrl(img) === defaultGlobe) {
+                    applyS2Fallback();
+                }
+            } catch (err) {
+                // Keep browser favicon if canvas check fails
+            }
+        });
+        img.src = resolveIconSrc(item);
+        const iconWrap = document.createElement("span");
+        iconWrap.className = "tile-icon-wrap";
+        iconWrap.appendChild(img);
+
+        const label = document.createElement("span");
+        label.className = "tile-label";
+        label.textContent = item.name;
+
+        openBtn.appendChild(iconWrap);
+        openBtn.appendChild(label);
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "tile-delete";
+        deleteBtn.setAttribute("data-tooltip", "Delete");
+        deleteBtn.setAttribute("aria-label", "Delete " + item.name);
+
+        const svgNS = "http://www.w3.org/2000/svg";
+        const deleteIcon = document.createElementNS(svgNS, "svg");
+        deleteIcon.setAttribute("viewBox", "0 0 10 10");
+        deleteIcon.setAttribute("width", "8");
+        deleteIcon.setAttribute("height", "8");
+        deleteIcon.setAttribute("fill", "none");
+        deleteIcon.setAttribute("aria-hidden", "true");
+        const deletePath = document.createElementNS(svgNS, "path");
+        deletePath.setAttribute("d", "M2 2L8 8M8 2L2 8");
+        deletePath.setAttribute("stroke", "currentColor");
+        deletePath.setAttribute("stroke-width", "1.6");
+        deletePath.setAttribute("stroke-linecap", "round");
+        deleteIcon.appendChild(deletePath);
+        deleteBtn.appendChild(deleteIcon);
+
+        deleteBtn.addEventListener("click", async () => {
+            await deleteShortcut(item.id);
+        });
+
+        tile.appendChild(openBtn);
+        tile.appendChild(deleteBtn);
+        fragment.appendChild(tile);
+    }
+
+    appsGridEl.appendChild(fragment);
+}
+
+// [CHANGED]
+async function deleteShortcut(id) {
+    shortcutsState = shortcutsState.filter((item) => item.id !== id);
+    if (editingShortcutId === id) {
+        setAddFormVisible(false);
+    }
+    await saveState();
+    renderGrid();
+}
+
+function setAddFormVisible(visible) {
+    if (visible && !document.body.classList.contains("form-open")) {
+        const currentHeight = Math.ceil(document.body.getBoundingClientRect().height);
+        document.body.style.height = currentHeight + "px";
+        document.body.classList.add("form-open");
+    } else if (!visible) {
+        document.body.classList.remove("form-open");
+        document.body.style.height = "";
+    }
+
+    addFormEl.classList.toggle("hidden", !visible);
+    toggleAddBtn.setAttribute("aria-expanded", String(visible && editingShortcutId === null));
+    formErrorEl.classList.add("hidden");
+    formErrorEl.textContent = "";
+
+    if (!visible) {
+        editingShortcutId = null;
+        return;
+    }
+
+    if (editingShortcutId === null) {
+        formTitleEl.textContent = "Add shortcut";
+        shortcutNameInput.value = "";
+        shortcutUrlInput.value = "";
+        shortcutNameInput.focus();
+    }
+}
+
+function openEditForm(item) {
+    editingShortcutId = item.id;
+    formTitleEl.textContent = "Edit shortcut";
+    shortcutNameInput.value = item.name;
+    shortcutUrlInput.value = item.url;
+    setAddFormVisible(true);
+    renderGrid();
+    shortcutNameInput.focus();
+    shortcutNameInput.select();
+}
+
+function showFormError(message) {
+    formErrorEl.textContent = message;
+    formErrorEl.classList.remove("hidden");
+}
+
+toggleEditBtn.addEventListener("click", () => {
+    isEditMode = !isEditMode;
+    toggleEditBtn.classList.toggle("is-active", isEditMode);
+    toggleEditBtn.setAttribute("aria-pressed", String(isEditMode));
+    toggleEditBtn.setAttribute("aria-label", isEditMode ? "Finish editing" : "Edit shortcuts");
+    toggleEditBtn.setAttribute("data-tooltip", isEditMode ? "Finish editing" : "Reorder, rename or delete");
+    if (!isEditMode && editingShortcutId !== null) {
+        setAddFormVisible(false);
+    }
+    renderGrid();
+});
+
+toggleAddBtn.addEventListener("click", () => {
+    const isCurrentlyHidden = addFormEl.classList.contains("hidden");
+    const isSwitchingFromEdit = editingShortcutId !== null;
+    editingShortcutId = null;
+    setAddFormVisible(isCurrentlyHidden || isSwitchingFromEdit);
+    renderGrid();
+});
+
+cancelAddBtn.addEventListener("click", () => {
+    setAddFormVisible(false);
+    renderGrid();
+});
+
+addFormEl.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const name = shortcutNameInput.value.trim();
+    const validUrl = normalizeUrl(shortcutUrlInput.value);
+
+    if (!name) {
+        showFormError("Please enter a shortcut name.");
+        return;
+    }
+    if (!validUrl) {
+        showFormError("Please enter a valid http or https URL.");
+        return;
+    }
+
+    if (editingShortcutId !== null) {
+        shortcutsState = shortcutsState.map((item) =>
+            item.id === editingShortcutId ? { ...item, name: name, url: validUrl } : item
+        );
+    } else {
+        const newShortcut = {
+            id: "custom_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+            name: name,
+            url: validUrl
+        };
+        shortcutsState.push(newShortcut);
+    }
+
+    await saveState();
+    setAddFormVisible(false);
+    renderGrid();
+});
+
+// [ADDED]
+function showTransferStatus(message, isError) {
+    if (transferStatusTimer) {
+        clearTimeout(transferStatusTimer);
+    }
+    transferStatusEl.textContent = message;
+    transferStatusEl.classList.toggle("error", Boolean(isError));
+    transferStatusEl.classList.remove("hidden");
+    transferStatusTimer = setTimeout(() => {
+        transferStatusEl.classList.add("hidden");
+        transferStatusTimer = null;
+    }, 3500);
+}
+
+function buildImportedShortcuts(rawData) {
+    if (!Array.isArray(rawData)) {
+        throw new Error("JSON root must be an array.");
+    }
+    const result = [];
+    const baseTime = Date.now();
+    for (let i = 0; i < rawData.length; i++) {
+        const entry = rawData[i];
+        if (!entry || typeof entry !== "object") {
+            throw new Error("Invalid item at index " + i + ".");
+        }
+        const name = typeof entry.name === "string" ? entry.name.trim() : "";
+        const validUrl = typeof entry.url === "string" ? normalizeUrl(entry.url) : null;
+        if (!name || !validUrl) {
+            throw new Error("Invalid name or URL at index " + i + ".");
+        }
+        result.push({
+            id: "custom_" + baseTime + "_" + i + "_" + Math.random().toString(36).slice(2, 6),
+            name: name,
+            url: validUrl
+        });
+    }
+    return result;
+}
+
+exportBtn.addEventListener("click", () => {
+    const exportData = shortcutsState.map((item) => ({
+        name: item.name,
+        url: item.url
+    }));
+    const jsonText = JSON.stringify(exportData, null, 4);
+    const blob = new Blob([jsonText], { type: "application/json" });
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download = "shortcuts.json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    showTransferStatus("Exported " + exportData.length + " shortcuts.", false);
+});
+
+importBtn.addEventListener("click", () => {
+    importFileInput.value = "";
+    importFileInput.click();
+});
+
+importFileInput.addEventListener("change", async (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) {
+        return;
+    }
+    try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const importedShortcuts = buildImportedShortcuts(parsed);
+        await chrome.storage.local.clear();
+        shortcutsState = importedShortcuts;
+        await saveState();
+        renderGrid();
+        showTransferStatus("Imported " + importedShortcuts.length + " shortcuts.", false);
+    } catch (err) {
+        showTransferStatus("Import error: " + (err && err.message ? err.message : "Invalid JSON."), true);
+    } finally {
+        importFileInput.value = "";
+    }
+});
+
+document.addEventListener("DOMContentLoaded", async () => {
+    await loadState();
+    renderGrid();
+});
