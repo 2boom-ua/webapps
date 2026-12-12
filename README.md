@@ -1,6 +1,6 @@
 # Web Apps Launcher
 
-A lightweight **Chrome Manifest V3** popup extension for launching Google, Microsoft, AI, and custom web apps from an adaptive, customizable grid.
+A lightweight **Chrome/Edge** popup extension for launching Google, Microsoft, AI, and custom web apps from an adaptive, customizable grid.
 
 ![Version](https://img.shields.io/badge/version-1.0.2-blue.svg)
 
