@@ -411,8 +411,8 @@ body.is-dragging .apps-grid.edit-mode .tile-open {
 }
 
 .tile-icon {
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
     object-fit: contain;
     border-radius: 6px;
     pointer-events: none;
