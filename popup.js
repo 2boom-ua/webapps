@@ -123,6 +123,41 @@ function resolveIconSrc(shortcut) {
     return getBrowserFaviconUrl(shortcut.url);
 }
 
+// [ADDED]
+async function loadShortcutsFromBundle() {
+    try {
+        const response = await fetch(chrome.runtime.getURL("shortcuts.json"));
+        if (!response.ok) {
+            return null;
+        }
+        const rawData = await response.json();
+        if (!Array.isArray(rawData)) {
+            return null;
+        }
+        const baseTime = Date.now();
+        const result = [];
+        for (let i = 0; i < rawData.length; i++) {
+            const entry = rawData[i];
+            if (!entry || typeof entry !== "object") {
+                return null;
+            }
+            const name = typeof entry.name === "string" ? entry.name.trim() : "";
+            const validUrl = typeof entry.url === "string" ? normalizeUrl(entry.url) : null;
+            if (!name || !validUrl) {
+                return null;
+            }
+            result.push({
+                id: "bundle_" + baseTime + "_" + i + "_" + Math.random().toString(36).slice(2, 6),
+                name: name,
+                url: validUrl
+            });
+        }
+        return result;
+    } catch (err) {
+        return null;
+    }
+}
+
 // [CHANGED]
 async function loadState() {
     const stored = await chrome.storage.local.get(["shortcuts", "icons"]);
@@ -130,7 +165,12 @@ async function loadState() {
         await chrome.storage.local.remove("icons");
     }
     if (!Array.isArray(stored.shortcuts)) {
-        shortcutsState = DEFAULT_SHORTCUTS.slice();
+        const bundleShortcuts = await loadShortcutsFromBundle();
+        if (Array.isArray(bundleShortcuts)) {
+            shortcutsState = bundleShortcuts;
+        } else {
+            shortcutsState = DEFAULT_SHORTCUTS.slice();
+        }
         await chrome.storage.local.set({
             shortcuts: shortcutsState
         });
