@@ -1,0 +1,154 @@
+{
+    "extName": {
+        "message": "Веб-приложения",
+        "description": "Extension name shown in Chrome Web Store and toolbar."
+    },
+    "extDescription": {
+        "message": "Быстрый адаптивный лаунчер для веб-приложений Google и Microsoft.",
+        "description": "Extension description shown in Chrome Web Store."
+    },
+    "pageTitle": {
+        "message": "Веб-приложения",
+        "description": "Popup document title (browser tab title)."
+    },
+    "brandTitle": {
+        "message": "Веб-приложения",
+        "description": "Brand heading in the popup header."
+    },
+    "importTooltip": {
+        "message": "Импорт ярлыков JSON",
+        "description": "Tooltip and aria-label for the import button."
+    },
+    "exportTooltip": {
+        "message": "Экспорт ярлыков JSON",
+        "description": "Tooltip and aria-label for the export button."
+    },
+    "editTooltip": {
+        "message": "Изменить порядок, переименовать или удалить",
+        "description": "Tooltip for the edit-mode toggle button when edit mode is off."
+    },
+    "editAriaLabel": {
+        "message": "Редактировать ярлыки",
+        "description": "Aria-label for the edit-mode toggle button when edit mode is off."
+    },
+    "finishEditTooltip": {
+        "message": "Завершить редактирование",
+        "description": "Tooltip for the edit-mode toggle button when edit mode is on."
+    },
+    "finishEditAriaLabel": {
+        "message": "Завершить редактирование",
+        "description": "Aria-label for the edit-mode toggle button when edit mode is on."
+    },
+    "addTooltip": {
+        "message": "Добавить ярлык",
+        "description": "Tooltip for the add-shortcut button."
+    },
+    "addAriaLabel": {
+        "message": "Добавить ярлык",
+        "description": "Aria-label for the add-shortcut button."
+    },
+    "formAddTitle": {
+        "message": "Добавить ярлык",
+        "description": "Title of the add-shortcut form."
+    },
+    "formEditTitle": {
+        "message": "Редактировать ярлык",
+        "description": "Title of the edit-shortcut form."
+    },
+    "formNameLabel": {
+        "message": "Название",
+        "description": "Label for the shortcut name input."
+    },
+    "formUrlLabel": {
+        "message": "URL",
+        "description": "Label for the shortcut URL input."
+    },
+    "formCancelBtn": {
+        "message": "Отмена",
+        "description": "Cancel button in the shortcut form."
+    },
+    "formSaveBtn": {
+        "message": "Сохранить",
+        "description": "Save button in the shortcut form."
+    },
+    "emptyState": {
+        "message": "Ярлыков пока нет. Нажмите \"+\", чтобы создать.",
+        "description": "Message shown when there are no shortcuts."
+    },
+    "deleteTooltip": {
+        "message": "Удалить",
+        "description": "Tooltip for the delete button on a shortcut tile."
+    },
+    "deleteAriaLabel": {
+        "message": "Удалить $NAME$",
+        "description": "Aria-label for the delete button. $NAME$ is the shortcut name.",
+        "placeholders": {
+            "name": {
+                "content": "$1",
+                "example": "Gmail"
+            }
+        }
+    },
+    "errorNameRequired": {
+        "message": "Пожалуйста, введите название ярлыка.",
+        "description": "Validation error when the name field is empty."
+    },
+    "errorUrlInvalid": {
+        "message": "Пожалуйста, введите действительный URL-адрес http или https.",
+        "description": "Validation error when the URL is invalid."
+    },
+    "exportedCount": {
+        "message": "Экспортировано: $COUNT$",
+        "description": "Status message after exporting shortcuts. $COUNT$ is the number of shortcuts.",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "5"
+            }
+        }
+    },
+    "importedCount": {
+        "message": "Импортировано: $COUNT$",
+        "description": "Status message after importing shortcuts. $COUNT$ is the number of shortcuts.",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "5"
+            }
+        }
+    },
+    "importErrorPrefix": {
+        "message": "Ошибка импорта: $DETAIL$",
+        "description": "Status message when import fails. $DETAIL$ is the error detail.",
+        "placeholders": {
+            "detail": {
+                "content": "$1",
+                "example": "Invalid JSON."
+            }
+        }
+    },
+    "errorJsonRoot": {
+        "message": "Корень JSON должен быть массивом.",
+        "description": "Import error when the JSON root is not an array."
+    },
+    "errorInvalidItem": {
+        "message": "Некорректный элемент по индексу $INDEX$.",
+        "description": "Import error when an item is not an object. $INDEX$ is the item index.",
+        "placeholders": {
+            "index": {
+                "content": "$1",
+                "example": "3"
+            }
+        }
+    },
+    "errorInvalidNameUrl": {
+        "message": "Некорректное название или URL по индексу $INDEX$.",
+        "description": "Import error when an item has an invalid name or URL. $INDEX$ is the item index.",
+        "placeholders": {
+            "index": {
+                "content": "$1",
+                "example": "3"
+            }
+        }
+    }
+}

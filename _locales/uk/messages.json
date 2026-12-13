@@ -1,0 +1,154 @@
+{
+    "extName": {
+        "message": "Вебзастосунки",
+        "description": "Extension name shown in Chrome Web Store and toolbar."
+    },
+    "extDescription": {
+        "message": "Швидкий доступ до вебзастосунків Google і Microsoft.",
+        "description": "Extension description shown in Chrome Web Store."
+    },
+    "pageTitle": {
+        "message": "Вебзастосунки",
+        "description": "Popup document title (browser tab title)."
+    },
+    "brandTitle": {
+        "message": "Вебзастосунки",
+        "description": "Brand heading in the popup header."
+    },
+    "importTooltip": {
+        "message": "Імпортувати список посилань у форматі JSON",
+        "description": "Tooltip and aria-label for the import button."
+    },
+    "exportTooltip": {
+        "message": "Експортувати список посилань у форматі JSON",
+        "description": "Tooltip and aria-label for the export button."
+    },
+    "editTooltip": {
+        "message": "Змінити порядок посилань, перейменувати або видалити",
+        "description": "Tooltip for the edit-mode toggle button when edit mode is off."
+    },
+    "editAriaLabel": {
+        "message": "Редагувати посилання",
+        "description": "Aria-label for the edit-mode toggle button when edit mode is off."
+    },
+    "finishEditTooltip": {
+        "message": "Завершити редагування",
+        "description": "Tooltip for the edit-mode toggle button when edit mode is on."
+    },
+    "finishEditAriaLabel": {
+        "message": "Завершити редагування",
+        "description": "Aria-label for the edit-mode toggle button when edit mode is on."
+    },
+    "addTooltip": {
+        "message": "Додати посилання",
+        "description": "Tooltip for the add-shortcut button."
+    },
+    "addAriaLabel": {
+        "message": "Додати посилання",
+        "description": "Aria-label for the add-shortcut button."
+    },
+    "formAddTitle": {
+        "message": "Додати посилання",
+        "description": "Title of the add-shortcut form."
+    },
+    "formEditTitle": {
+        "message": "Редагувати посилання",
+        "description": "Title of the edit-shortcut form."
+    },
+    "formNameLabel": {
+        "message": "Назва",
+        "description": "Label for the shortcut name input."
+    },
+    "formUrlLabel": {
+        "message": "Адреса URL",
+        "description": "Label for the shortcut URL input."
+    },
+    "formCancelBtn": {
+        "message": "Скасувати",
+        "description": "Cancel button in the shortcut form."
+    },
+    "formSaveBtn": {
+        "message": "Зберегти",
+        "description": "Save button in the shortcut form."
+    },
+    "emptyState": {
+        "message": "Посилань поки немає. Натисніть «+», щоб додати перше.",
+        "description": "Message shown when there are no shortcuts."
+    },
+    "deleteTooltip": {
+        "message": "Видалити",
+        "description": "Tooltip for the delete button on a shortcut tile."
+    },
+    "deleteAriaLabel": {
+        "message": "Видалити $NAME$",
+        "description": "Aria-label for the delete button. $NAME$ is the shortcut name.",
+        "placeholders": {
+            "name": {
+                "content": "$1",
+                "example": "Gmail"
+            }
+        }
+    },
+    "errorNameRequired": {
+        "message": "Введіть назву посилання.",
+        "description": "Validation error when the name field is empty."
+    },
+    "errorUrlInvalid": {
+        "message": "Введіть коректну URL-адресу, що починається з http:// або https://.",
+        "description": "Validation error when the URL is invalid."
+    },
+    "exportedCount": {
+        "message": "Експортовано посилань: $COUNT$",
+        "description": "Status message after exporting shortcuts. $COUNT$ is the number of shortcuts.",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "5"
+            }
+        }
+    },
+    "importedCount": {
+        "message": "Імпортовано посилань: $COUNT$",
+        "description": "Status message after importing shortcuts. $COUNT$ is the number of shortcuts.",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "5"
+            }
+        }
+    },
+    "importErrorPrefix": {
+        "message": "Не вдалося імпортувати: $DETAIL$",
+        "description": "Status message when import fails. $DETAIL$ is the error detail.",
+        "placeholders": {
+            "detail": {
+                "content": "$1",
+                "example": "Invalid JSON."
+            }
+        }
+    },
+    "errorJsonRoot": {
+        "message": "У корені JSON має бути масив.",
+        "description": "Import error when the JSON root is not an array."
+    },
+    "errorInvalidItem": {
+        "message": "Некоректний елемент під номером $INDEX$.",
+        "description": "Import error when an item is not an object. $INDEX$ is the item index.",
+        "placeholders": {
+            "index": {
+                "content": "$1",
+                "example": "3"
+            }
+        }
+    },
+    "errorInvalidNameUrl": {
+        "message": "Некоректна назва або URL-адреса в елементі під номером $INDEX$.",
+        "description": "Import error when an item has an invalid name or URL. $INDEX$ is the item index.",
+        "placeholders": {
+            "index": {
+                "content": "$1",
+                "example": "3"
+            }
+        }
+    }
+}

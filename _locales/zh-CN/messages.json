@@ -1,0 +1,154 @@
+{
+    "extName": {
+        "message": "Web 应用",
+        "description": "Extension name shown in Chrome Web Store and toolbar."
+    },
+    "extDescription": {
+        "message": "快速自适应网格启动器，适用于 Google 和 Microsoft 网页应用。",
+        "description": "Extension description shown in Chrome Web Store."
+    },
+    "pageTitle": {
+        "message": "Web 应用",
+        "description": "Popup document title (browser tab title)."
+    },
+    "brandTitle": {
+        "message": "Web 应用",
+        "description": "Brand heading in the popup header."
+    },
+    "importTooltip": {
+        "message": "导入快捷方式 JSON",
+        "description": "Tooltip and aria-label for the import button."
+    },
+    "exportTooltip": {
+        "message": "导出快捷方式 JSON",
+        "description": "Tooltip and aria-label for the export button."
+    },
+    "editTooltip": {
+        "message": "重新排序、重命名或删除",
+        "description": "Tooltip for the edit-mode toggle button when edit mode is off."
+    },
+    "editAriaLabel": {
+        "message": "编辑快捷方式",
+        "description": "Aria-label for the edit-mode toggle button when edit mode is off."
+    },
+    "finishEditTooltip": {
+        "message": "完成编辑",
+        "description": "Tooltip for the edit-mode toggle button when edit mode is on."
+    },
+    "finishEditAriaLabel": {
+        "message": "完成编辑",
+        "description": "Aria-label for the edit-mode toggle button when edit mode is on."
+    },
+    "addTooltip": {
+        "message": "添加快捷方式",
+        "description": "Tooltip for the add-shortcut button."
+    },
+    "addAriaLabel": {
+        "message": "添加快捷方式",
+        "description": "Aria-label for the add-shortcut button."
+    },
+    "formAddTitle": {
+        "message": "添加快捷方式",
+        "description": "Title of the add-shortcut form."
+    },
+    "formEditTitle": {
+        "message": "编辑快捷方式",
+        "description": "Title of the edit-shortcut form."
+    },
+    "formNameLabel": {
+        "message": "名称",
+        "description": "Label for the shortcut name input."
+    },
+    "formUrlLabel": {
+        "message": "URL",
+        "description": "Label for the shortcut URL input."
+    },
+    "formCancelBtn": {
+        "message": "取消",
+        "description": "Cancel button in the shortcut form."
+    },
+    "formSaveBtn": {
+        "message": "保存",
+        "description": "Save button in the shortcut form."
+    },
+    "emptyState": {
+        "message": "暂无快捷方式。点击 \"+\" 创建一个。",
+        "description": "Message shown when there are no shortcuts."
+    },
+    "deleteTooltip": {
+        "message": "删除",
+        "description": "Tooltip for the delete button on a shortcut tile."
+    },
+    "deleteAriaLabel": {
+        "message": "删除 $NAME$",
+        "description": "Aria-label for the delete button. $NAME$ is the shortcut name.",
+        "placeholders": {
+            "name": {
+                "content": "$1",
+                "example": "Gmail"
+            }
+        }
+    },
+    "errorNameRequired": {
+        "message": "请输入快捷方式名称。",
+        "description": "Validation error when the name field is empty."
+    },
+    "errorUrlInvalid": {
+        "message": "请输入有效的 http 或 https URL。",
+        "description": "Validation error when the URL is invalid."
+    },
+    "exportedCount": {
+        "message": "已导出：$COUNT$",
+        "description": "Status message after exporting shortcuts. $COUNT$ is the number of shortcuts.",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "5"
+            }
+        }
+    },
+    "importedCount": {
+        "message": "已导入：$COUNT$",
+        "description": "Status message after importing shortcuts. $COUNT$ is the number of shortcuts.",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "5"
+            }
+        }
+    },
+    "importErrorPrefix": {
+        "message": "导入错误：$DETAIL$",
+        "description": "Status message when import fails. $DETAIL$ is the error detail.",
+        "placeholders": {
+            "detail": {
+                "content": "$1",
+                "example": "Invalid JSON."
+            }
+        }
+    },
+    "errorJsonRoot": {
+        "message": "JSON 根必须是数组。",
+        "description": "Import error when the JSON root is not an array."
+    },
+    "errorInvalidItem": {
+        "message": "索引 $INDEX$ 处的元素无效。",
+        "description": "Import error when an item is not an object. $INDEX$ is the item index.",
+        "placeholders": {
+            "index": {
+                "content": "$1",
+                "example": "3"
+            }
+        }
+    },
+    "errorInvalidNameUrl": {
+        "message": "索引 $INDEX$ 处的名称或 URL 无效。",
+        "description": "Import error when an item has an invalid name or URL. $INDEX$ is the item index.",
+        "placeholders": {
+            "index": {
+                "content": "$1",
+                "example": "3"
+            }
+        }
+    }
+}

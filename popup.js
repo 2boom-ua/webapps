@@ -39,7 +39,6 @@ const cancelAddBtn = document.getElementById("cancelAddBtn");
 const shortcutNameInput = document.getElementById("shortcutName");
 const shortcutUrlInput = document.getElementById("shortcutUrl");
 const formErrorEl = document.getElementById("formError");
-// [ADDED]
 const exportBtn = document.getElementById("exportBtn");
 const importBtn = document.getElementById("importBtn");
 const importFileInput = document.getElementById("importFileInput");
@@ -51,6 +50,31 @@ let editingShortcutId = null;
 let dragSession = null;
 let suppressNextClickId = null;
 let transferStatusTimer = null;
+
+// [ADDED]
+function i18n(key, params) {
+    const message = chrome.i18n.getMessage(key, params);
+    return message || key;
+}
+
+// [ADDED]
+function applyI18n() {
+    const elements = document.querySelectorAll("[data-i18n], [data-i18n-tooltip], [data-i18n-aria-label]");
+    for (const el of elements) {
+        const textKey = el.getAttribute("data-i18n");
+        if (textKey) {
+            el.textContent = i18n(textKey);
+        }
+        const tooltipKey = el.getAttribute("data-i18n-tooltip");
+        if (tooltipKey) {
+            el.setAttribute("data-tooltip", i18n(tooltipKey));
+        }
+        const ariaKey = el.getAttribute("data-i18n-aria-label");
+        if (ariaKey) {
+            el.setAttribute("aria-label", i18n(ariaKey));
+        }
+    }
+}
 
 function normalizeUrl(rawUrl) {
     const trimmed = rawUrl.trim();
@@ -78,7 +102,6 @@ function getGoogleS2FaviconUrl(targetUrl) {
     }
 }
 
-// [ADDED]
 let defaultGlobeDataUrlPromise = null;
 
 function getBrowserFaviconUrl(targetUrl) {
@@ -118,12 +141,10 @@ function getDefaultGlobeDataUrl() {
     return defaultGlobeDataUrlPromise;
 }
 
-// [CHANGED]
 function resolveIconSrc(shortcut) {
     return getBrowserFaviconUrl(shortcut.url);
 }
 
-// [ADDED]
 async function loadShortcutsFromBundle() {
     try {
         const response = await fetch(chrome.runtime.getURL("shortcuts.json"));
@@ -158,7 +179,6 @@ async function loadShortcutsFromBundle() {
     }
 }
 
-// [CHANGED]
 async function loadState() {
     const stored = await chrome.storage.local.get(["shortcuts", "icons"]);
     if (Object.prototype.hasOwnProperty.call(stored, "icons")) {
@@ -178,13 +198,6 @@ async function loadState() {
     }
 
     shortcutsState = stored.shortcuts;
-}
-
-// [CHANGED]
-async function saveState() {
-    await chrome.storage.local.set({
-        shortcuts: shortcutsState
-    });
 }
 
 async function saveState() {
@@ -401,7 +414,6 @@ function renderGrid() {
         img.className = "tile-icon";
         img.alt = item.name;
         img.draggable = false;
-        // [CHANGED]
         let fallbackApplied = false;
         const applyS2Fallback = () => {
             if (fallbackApplied) {
@@ -443,8 +455,10 @@ function renderGrid() {
         const deleteBtn = document.createElement("button");
         deleteBtn.type = "button";
         deleteBtn.className = "tile-delete";
-        deleteBtn.setAttribute("data-tooltip", "Delete");
-        deleteBtn.setAttribute("aria-label", "Delete " + item.name);
+        // [CHANGED]
+        deleteBtn.setAttribute("data-tooltip", i18n("deleteTooltip"));
+        // [CHANGED]
+        deleteBtn.setAttribute("aria-label", i18n("deleteAriaLabel", [item.name]));
 
         const svgNS = "http://www.w3.org/2000/svg";
         const deleteIcon = document.createElementNS(svgNS, "svg");
@@ -473,7 +487,6 @@ function renderGrid() {
     appsGridEl.appendChild(fragment);
 }
 
-// [CHANGED]
 async function deleteShortcut(id) {
     shortcutsState = shortcutsState.filter((item) => item.id !== id);
     if (editingShortcutId === id) {
@@ -504,7 +517,8 @@ function setAddFormVisible(visible) {
     }
 
     if (editingShortcutId === null) {
-        formTitleEl.textContent = "Add shortcut";
+        // [CHANGED]
+        formTitleEl.textContent = i18n("formAddTitle");
         shortcutNameInput.value = "";
         shortcutUrlInput.value = "";
         shortcutNameInput.focus();
@@ -513,7 +527,8 @@ function setAddFormVisible(visible) {
 
 function openEditForm(item) {
     editingShortcutId = item.id;
-    formTitleEl.textContent = "Edit shortcut";
+    // [CHANGED]
+    formTitleEl.textContent = i18n("formEditTitle");
     shortcutNameInput.value = item.name;
     shortcutUrlInput.value = item.url;
     setAddFormVisible(true);
@@ -531,8 +546,10 @@ toggleEditBtn.addEventListener("click", () => {
     isEditMode = !isEditMode;
     toggleEditBtn.classList.toggle("is-active", isEditMode);
     toggleEditBtn.setAttribute("aria-pressed", String(isEditMode));
-    toggleEditBtn.setAttribute("aria-label", isEditMode ? "Finish editing" : "Edit shortcuts");
-    toggleEditBtn.setAttribute("data-tooltip", isEditMode ? "Finish editing" : "Reorder, rename or delete");
+    // [CHANGED]
+    toggleEditBtn.setAttribute("aria-label", i18n(isEditMode ? "finishEditAriaLabel" : "editAriaLabel"));
+    // [CHANGED]
+    toggleEditBtn.setAttribute("data-tooltip", i18n(isEditMode ? "finishEditTooltip" : "editTooltip"));
     if (!isEditMode && editingShortcutId !== null) {
         setAddFormVisible(false);
     }
@@ -559,11 +576,13 @@ addFormEl.addEventListener("submit", async (event) => {
     const validUrl = normalizeUrl(shortcutUrlInput.value);
 
     if (!name) {
-        showFormError("Please enter a shortcut name.");
+        // [CHANGED]
+        showFormError(i18n("errorNameRequired"));
         return;
     }
     if (!validUrl) {
-        showFormError("Please enter a valid http or https URL.");
+        // [CHANGED]
+        showFormError(i18n("errorUrlInvalid"));
         return;
     }
 
@@ -585,12 +604,12 @@ addFormEl.addEventListener("submit", async (event) => {
     renderGrid();
 });
 
-// [ADDED]
-function showTransferStatus(message, isError) {
+// [CHANGED]
+function showTransferStatus(key, params, isError) {
     if (transferStatusTimer) {
         clearTimeout(transferStatusTimer);
     }
-    transferStatusEl.textContent = message;
+    transferStatusEl.textContent = i18n(key, params);
     transferStatusEl.classList.toggle("error", Boolean(isError));
     transferStatusEl.classList.remove("hidden");
     transferStatusTimer = setTimeout(() => {
@@ -601,19 +620,22 @@ function showTransferStatus(message, isError) {
 
 function buildImportedShortcuts(rawData) {
     if (!Array.isArray(rawData)) {
-        throw new Error("JSON root must be an array.");
+        // [CHANGED]
+        throw new Error(i18n("errorJsonRoot"));
     }
     const result = [];
     const baseTime = Date.now();
     for (let i = 0; i < rawData.length; i++) {
         const entry = rawData[i];
         if (!entry || typeof entry !== "object") {
-            throw new Error("Invalid item at index " + i + ".");
+            // [CHANGED]
+            throw new Error(i18n("errorInvalidItem", [String(i)]));
         }
         const name = typeof entry.name === "string" ? entry.name.trim() : "";
         const validUrl = typeof entry.url === "string" ? normalizeUrl(entry.url) : null;
         if (!name || !validUrl) {
-            throw new Error("Invalid name or URL at index " + i + ".");
+            // [CHANGED]
+            throw new Error(i18n("errorInvalidNameUrl", [String(i)]));
         }
         result.push({
             id: "custom_" + baseTime + "_" + i + "_" + Math.random().toString(36).slice(2, 6),
@@ -639,7 +661,8 @@ exportBtn.addEventListener("click", () => {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
-    showTransferStatus("Exported " + exportData.length + " shortcuts.", false);
+    // [CHANGED]
+    showTransferStatus("exportedCount", [String(exportData.length)], false);
 });
 
 importBtn.addEventListener("click", () => {
@@ -660,15 +683,19 @@ importFileInput.addEventListener("change", async (event) => {
         shortcutsState = importedShortcuts;
         await saveState();
         renderGrid();
-        showTransferStatus("Imported " + importedShortcuts.length + " shortcuts.", false);
+        // [CHANGED]
+        showTransferStatus("importedCount", [String(importedShortcuts.length)], false);
     } catch (err) {
-        showTransferStatus("Import error: " + (err && err.message ? err.message : "Invalid JSON."), true);
+        // [CHANGED]
+        showTransferStatus("importErrorPrefix", [err && err.message ? err.message : "Invalid JSON."], true);
     } finally {
         importFileInput.value = "";
     }
 });
 
 document.addEventListener("DOMContentLoaded", async () => {
+    // [ADDED]
+    applyI18n();
     await loadState();
     renderGrid();
 });

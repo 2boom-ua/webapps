@@ -1,0 +1,154 @@
+{
+    "extName": {
+        "message": "Web Apps",
+        "description": "Extension name shown in Chrome Web Store and toolbar."
+    },
+    "extDescription": {
+        "message": "Quick adaptive grid launcher for Google and Microsoft web applications.",
+        "description": "Extension description shown in Chrome Web Store."
+    },
+    "pageTitle": {
+        "message": "Web Apps",
+        "description": "Popup document title (browser tab title)."
+    },
+    "brandTitle": {
+        "message": "Web Apps",
+        "description": "Brand heading in the popup header."
+    },
+    "importTooltip": {
+        "message": "Import shortcuts JSON",
+        "description": "Tooltip and aria-label for the import button."
+    },
+    "exportTooltip": {
+        "message": "Export shortcuts JSON",
+        "description": "Tooltip and aria-label for the export button."
+    },
+    "editTooltip": {
+        "message": "Reorder, rename or delete",
+        "description": "Tooltip for the edit-mode toggle button when edit mode is off."
+    },
+    "editAriaLabel": {
+        "message": "Edit shortcuts",
+        "description": "Aria-label for the edit-mode toggle button when edit mode is off."
+    },
+    "finishEditTooltip": {
+        "message": "Finish editing",
+        "description": "Tooltip for the edit-mode toggle button when edit mode is on."
+    },
+    "finishEditAriaLabel": {
+        "message": "Finish editing",
+        "description": "Aria-label for the edit-mode toggle button when edit mode is on."
+    },
+    "addTooltip": {
+        "message": "Add shortcut",
+        "description": "Tooltip for the add-shortcut button."
+    },
+    "addAriaLabel": {
+        "message": "Add shortcut",
+        "description": "Aria-label for the add-shortcut button."
+    },
+    "formAddTitle": {
+        "message": "Add shortcut",
+        "description": "Title of the add-shortcut form."
+    },
+    "formEditTitle": {
+        "message": "Edit shortcut",
+        "description": "Title of the edit-shortcut form."
+    },
+    "formNameLabel": {
+        "message": "Name",
+        "description": "Label for the shortcut name input."
+    },
+    "formUrlLabel": {
+        "message": "URL",
+        "description": "Label for the shortcut URL input."
+    },
+    "formCancelBtn": {
+        "message": "Cancel",
+        "description": "Cancel button in the shortcut form."
+    },
+    "formSaveBtn": {
+        "message": "Save",
+        "description": "Save button in the shortcut form."
+    },
+    "emptyState": {
+        "message": "No shortcuts yet. Click \"+\" to create one.",
+        "description": "Message shown when there are no shortcuts."
+    },
+    "deleteTooltip": {
+        "message": "Delete",
+        "description": "Tooltip for the delete button on a shortcut tile."
+    },
+    "deleteAriaLabel": {
+        "message": "Delete $NAME$",
+        "description": "Aria-label for the delete button. $NAME$ is the shortcut name.",
+        "placeholders": {
+            "name": {
+                "content": "$1",
+                "example": "Gmail"
+            }
+        }
+    },
+    "errorNameRequired": {
+        "message": "Please enter a shortcut name.",
+        "description": "Validation error when the name field is empty."
+    },
+    "errorUrlInvalid": {
+        "message": "Please enter a valid http or https URL.",
+        "description": "Validation error when the URL is invalid."
+    },
+    "exportedCount": {
+        "message": "Exported: $COUNT$",
+        "description": "Status message after exporting shortcuts. $COUNT$ is the number of shortcuts.",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "5"
+            }
+        }
+    },
+    "importedCount": {
+        "message": "Imported: $COUNT$",
+        "description": "Status message after importing shortcuts. $COUNT$ is the number of shortcuts.",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "5"
+            }
+        }
+    },
+    "importErrorPrefix": {
+        "message": "Import error: $DETAIL$",
+        "description": "Status message when import fails. $DETAIL$ is the error detail.",
+        "placeholders": {
+            "detail": {
+                "content": "$1",
+                "example": "Invalid JSON."
+            }
+        }
+    },
+    "errorJsonRoot": {
+        "message": "JSON root must be an array.",
+        "description": "Import error when the JSON root is not an array."
+    },
+    "errorInvalidItem": {
+        "message": "Invalid item at index $INDEX$.",
+        "description": "Import error when an item is not an object. $INDEX$ is the item index.",
+        "placeholders": {
+            "index": {
+                "content": "$1",
+                "example": "3"
+            }
+        }
+    },
+    "errorInvalidNameUrl": {
+        "message": "Invalid name or URL at index $INDEX$.",
+        "description": "Import error when an item has an invalid name or URL. $INDEX$ is the item index.",
+        "placeholders": {
+            "index": {
+                "content": "$1",
+                "example": "3"
+            }
+        }
+    }
+}
