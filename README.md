@@ -29,10 +29,7 @@ Lightweight **Chrome/Edge MV3** popup launcher for Google, Microsoft, AI and cus
 ## Project Structure
 
 ```text
-├── docs/
-│   ├── screenshot-light.jpg # Light theme preview screenshot
-│   └── screenshot-dark.jpg  # Dark theme preview screenshot
-├── icons/           # Extension icons (16x16, 48x48, 128x128)
+├── icons/           # Extension icons (16x16, 48x48, 128x128), *.svg
 ├── manifest.json    # MV3 manifest (storage + favicon permissions)
 ├── popup.html       # Popup markup
 ├── popup.css        # Material You light/dark styling & adaptive layout
