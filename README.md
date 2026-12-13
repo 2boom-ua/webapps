@@ -2,7 +2,7 @@
 
 Lightweight **Chrome/Edge MV3** popup launcher for Google, Microsoft, AI and custom web apps — adaptive grid, light/dark theme, drag-and-drop reorder, JSON import/export.
 
-![Version](https://img.shields.io/badge/version-1.0.2-blue.svg)
+![Version](https://img.shields.io/badge/version-1.0.3-blue.svg)
 
 | Light Theme | Dark Theme |
 | :---: | :---: |
