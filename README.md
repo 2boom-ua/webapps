@@ -12,7 +12,7 @@ Lightweight **Chrome/Edge MV3** popup launcher for Google, Microsoft, AI and cus
 
 ## Features
 
-### Chrome Extension (`public/extension/`)
+### Chrome Extension
 - **Adaptive Grid Layout**: Automatically scales popup width (`288px` to `800px`) and column count (4 to 12 columns) based on shortcut count, switching to compact tiles above 60 shortcuts with zero scrollbars in normal view.
 - **Material You Light & Dark Themes**: Follows `prefers-color-scheme` automatically with hairline-outlined icon wells (`44×44px` regular / `34×34px` compact), crisp system typography, and a clean headerless-footer layout.
 - **Edit Mode**:
