@@ -150,5 +150,18 @@
                 "example": "3"
             }
         }
+    },
+    "errorLimitReached": {
+        "message": "Достигнут лимит: максимум $COUNT$ ярлыков.",
+        "placeholders": {
+            "count": { "content": "$1" }
+        }
+    },
+    "importedTruncated": {
+        "message": "Импортировано $IMPORTED$ из $TOTAL$ ярлыков (достигнут лимит).",
+        "placeholders": {
+            "imported": { "content": "$1" },
+            "total": { "content": "$2" }
+        }
     }
 }

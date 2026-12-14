@@ -150,5 +150,18 @@
                 "example": "3"
             }
         }
+    },
+    "errorLimitReached": {
+        "message": "Досягнуто ліміт: максимум $COUNT$ посилань.",
+        "placeholders": {
+            "count": { "content": "$1" }
+        }
+    },
+    "importedTruncated": {
+        "message": "Імпортовано $IMPORTED$ з $TOTAL$ посилань (досягнуто ліміт).",
+        "placeholders": {
+            "imported": { "content": "$1" },
+            "total": { "content": "$2" }
+        }
     }
 }

@@ -150,5 +150,18 @@
                 "example": "3"
             }
         }
+    },
+    "errorLimitReached": {
+        "message": "Limit reached: maximum $COUNT$ shortcuts.",
+        "placeholders": {
+            "count": { "content": "$1" }
+        }
+    },
+    "importedTruncated": {
+        "message": "Imported $IMPORTED$ of $TOTAL$ shortcuts (limit reached).",
+        "placeholders": {
+            "imported": { "content": "$1" },
+            "total": { "content": "$2" }
+        }
     }
 }

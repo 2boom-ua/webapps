@@ -29,6 +29,9 @@ const DEFAULT_SHORTCUTS = [
     { id: "copilot", name: "Copilot", url: "https://copilot.microsoft.com" }
 ];
 
+// [ADDED] 12 columns x 7 rows, popup has no scroll
+const MAX_SHORTCUTS = 84;
+
 const appsGridEl = document.getElementById("appsGrid");
 const emptyStateEl = document.getElementById("emptyState");
 const toggleEditBtn = document.getElementById("toggleEditBtn");
@@ -50,6 +53,16 @@ let editingShortcutId = null;
 let dragSession = null;
 let suppressNextClickId = null;
 let transferStatusTimer = null;
+
+// [ADDED] Apply last known popup width synchronously, before async storage is loaded
+try {
+    const cachedWidth = localStorage.getItem("popupWidth");
+    if (cachedWidth) {
+        document.documentElement.style.setProperty("--popup-width", cachedWidth + "px");
+    }
+} catch (err) {
+    // Ignore: cache is optional
+}
 
 // [ADDED]
 function i18n(key, params) {
@@ -103,6 +116,8 @@ function getGoogleS2FaviconUrl(targetUrl) {
 }
 
 let defaultGlobeDataUrlPromise = null;
+// [ADDED] url -> "browser" | "s2", so re-renders skip the globe check
+const iconSourceCache = new Map();
 
 function getBrowserFaviconUrl(targetUrl) {
     const url = new URL(chrome.runtime.getURL("/_favicon/"));
@@ -197,7 +212,10 @@ async function loadState() {
         return;
     }
 
-    shortcutsState = stored.shortcuts;
+    // [CHANGED] Keep only valid entries so one bad item cannot break renderGrid
+    shortcutsState = stored.shortcuts
+        .filter((item) => item && typeof item === "object" && typeof item.id === "string" && typeof item.name === "string" && typeof item.url === "string" && normalizeUrl(item.url))
+        .map((item) => ({ ...item, url: normalizeUrl(item.url) }));
 }
 
 async function saveState() {
@@ -210,15 +228,11 @@ function getAdaptiveGridSpec(count) {
     if (count <= 16) {
         return { cols: 4, widthPx: 288, compact: false };
     }
-    if (count <= 20) {
-        return { cols: 5, widthPx: 356, compact: false };
-    }
+    // [REMOVED] duplicate branch (count <= 20), covered by the next one
     if (count <= 25) {
         return { cols: 5, widthPx: 356, compact: false };
     }
-    if (count <= 30) {
-        return { cols: 6, widthPx: 424, compact: false };
-    }
+    // [REMOVED] duplicate branch (count <= 30), covered by the next one
     if (count <= 36) {
         return { cols: 6, widthPx: 424, compact: false };
     }
@@ -242,6 +256,12 @@ function updateAdaptiveLayout() {
     const spec = getAdaptiveGridSpec(shortcutsState.length);
     document.documentElement.style.setProperty("--grid-cols", String(spec.cols));
     document.documentElement.style.setProperty("--popup-width", spec.widthPx + "px");
+    // [ADDED] Remember width for the next popup open
+    try {
+        localStorage.setItem("popupWidth", String(spec.widthPx));
+    } catch (err) {
+        // Ignore: cache is optional
+    }
     appsGridEl.classList.toggle("compact", spec.compact);
 }
 
@@ -300,7 +320,14 @@ function endDragSession(commit) {
             session.ghost.el.remove();
         }
         if (commit && session.moved) {
-            saveState();
+            // [CHANGED] Handle storage write errors (function is sync, so no await)
+            saveState().catch((err) => {
+                console.error("Failed to save shortcuts order:", err);
+            });
+        }
+        // [ADDED] Revert in-memory order if drag was cancelled
+        if (!commit && session.moved) {
+            shortcutsState = session.originalOrder;
         }
     }
 }
@@ -317,6 +344,8 @@ document.addEventListener("pointermove", (event) => {
             return;
         }
         dragSession.active = true;
+        // [ADDED] Snapshot of the order to restore it on cancel
+        dragSession.originalOrder = shortcutsState.slice();
         const rect = dragSession.openBtn.getBoundingClientRect();
         dragSession.ghost = createDragGhost(dragSession.openBtn, rect, event.clientX, event.clientY);
         dragSession.tileEl.classList.add("drag-placeholder");
@@ -352,6 +381,8 @@ document.addEventListener("pointerup", () => {
 
 document.addEventListener("pointercancel", () => {
     endDragSession(false);
+    // [ADDED] Re-render so DOM matches the restored order
+    renderGrid();
 });
 
 function renderGrid() {
@@ -394,6 +425,8 @@ function renderGrid() {
                 moved: false,
                 ghost: null
             };
+            // [ADDED] Keep receiving pointer events even outside the popup
+            openBtn.setPointerCapture(event.pointerId);
         });
         openBtn.addEventListener("click", () => {
             if (suppressNextClickId === item.id) {
@@ -410,11 +443,13 @@ function renderGrid() {
             }
         });
 
-    const img = document.createElement("img");
+        const img = document.createElement("img");
         img.className = "tile-icon";
         img.alt = item.name;
         img.draggable = false;
         let fallbackApplied = false;
+        // [ADDED] True if the icon source for this url was already resolved earlier
+        const cachedSource = iconSourceCache.get(item.url);
         const applyS2Fallback = () => {
             if (fallbackApplied) {
                 return;
@@ -422,25 +457,54 @@ function renderGrid() {
             fallbackApplied = true;
             const s2Url = getGoogleS2FaviconUrl(item.url);
             if (s2Url) {
+                // [ADDED]
+                iconSourceCache.set(item.url, "s2");
                 img.src = s2Url;
             }
         };
 
-        img.addEventListener("error", applyS2Fallback);
+        // [CHANGED] Second failure (S2 also failed): show default globe or hide the image
+        let globeApplied = false;
+        img.addEventListener("error", async () => {
+            if (!fallbackApplied) {
+                applyS2Fallback();
+                return;
+            }
+            if (globeApplied) {
+                return;
+            }
+            globeApplied = true;
+            const defaultGlobe = await getDefaultGlobeDataUrl();
+            if (defaultGlobe) {
+                img.src = defaultGlobe;
+            } else {
+                img.style.visibility = "hidden";
+            }
+        });
         img.addEventListener("load", async () => {
-            if (fallbackApplied) {
+            // [CHANGED] Skip the check if the source is already known
+            if (fallbackApplied || cachedSource !== undefined) {
                 return;
             }
             try {
                 const defaultGlobe = await getDefaultGlobeDataUrl();
                 if (defaultGlobe && imageToDataUrl(img) === defaultGlobe) {
                     applyS2Fallback();
+                } else {
+                    // [ADDED]
+                    iconSourceCache.set(item.url, "browser");
                 }
             } catch (err) {
                 // Keep browser favicon if canvas check fails
             }
         });
-        img.src = resolveIconSrc(item);
+        // [CHANGED] Use the known working source right away
+        if (cachedSource === "s2") {
+            fallbackApplied = true;
+            img.src = getGoogleS2FaviconUrl(item.url);
+        } else {
+            img.src = resolveIconSrc(item);
+        }
         const iconWrap = document.createElement("span");
         iconWrap.className = "tile-icon-wrap";
         iconWrap.appendChild(img);
@@ -591,6 +655,11 @@ addFormEl.addEventListener("submit", async (event) => {
             item.id === editingShortcutId ? { ...item, name: name, url: validUrl } : item
         );
     } else {
+        // [ADDED]
+        if (shortcutsState.length >= MAX_SHORTCUTS) {
+            showFormError(i18n("errorLimitReached", [String(MAX_SHORTCUTS)]));
+            return;
+        }
         const newShortcut = {
             id: "custom_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
             name: name,
@@ -625,13 +694,15 @@ function buildImportedShortcuts(rawData) {
     }
     const result = [];
     const baseTime = Date.now();
-    for (let i = 0; i < rawData.length; i++) {
+    // [CHANGED] Only the first MAX_SHORTCUTS entries are imported
+    for (let i = 0; i < Math.min(rawData.length, MAX_SHORTCUTS); i++) {
         const entry = rawData[i];
         if (!entry || typeof entry !== "object") {
             // [CHANGED]
             throw new Error(i18n("errorInvalidItem", [String(i)]));
         }
-        const name = typeof entry.name === "string" ? entry.name.trim() : "";
+        // [CHANGED] Limit imported name to 32 chars, same as maxlength in the form
+        const name = typeof entry.name === "string" ? entry.name.trim().slice(0, 32) : "";
         const validUrl = typeof entry.url === "string" ? normalizeUrl(entry.url) : null;
         if (!name || !validUrl) {
             // [CHANGED]
@@ -679,12 +750,23 @@ importFileInput.addEventListener("change", async (event) => {
         const text = await file.text();
         const parsed = JSON.parse(text);
         const importedShortcuts = buildImportedShortcuts(parsed);
-        await chrome.storage.local.clear();
+        // [REMOVED] await chrome.storage.local.clear();
+        // [ADDED] Keep old state to roll back if the write fails
+        const previousShortcuts = shortcutsState;
         shortcutsState = importedShortcuts;
-        await saveState();
+        try {
+            await saveState();
+        } catch (saveErr) {
+            shortcutsState = previousShortcuts;
+            throw saveErr;
+        }
         renderGrid();
         // [CHANGED]
-        showTransferStatus("importedCount", [String(importedShortcuts.length)], false);
+        if (parsed.length > MAX_SHORTCUTS) {
+            showTransferStatus("importedTruncated", [String(importedShortcuts.length), String(parsed.length)], false);
+        } else {
+            showTransferStatus("importedCount", [String(importedShortcuts.length)], false);
+        }
     } catch (err) {
         // [CHANGED]
         showTransferStatus("importErrorPrefix", [err && err.message ? err.message : "Invalid JSON."], true);
